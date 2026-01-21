@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: bronze_cms_hospitals
+    description: "Raw hospital general information from CMS"
+    columns:
+      - name: facility_id
+        description: "CMS Certification Number (CCN)"
+        tests:
+          - not_null
+      - name: _ingestion_timestamp
+        description: "Timestamp when data was ingested"
+        tests:
+          - not_null
+
+  - name: bronze_cms_infections
+    description: "Raw healthcare associated infection data from CMS"
+    columns:
+      - name: facility_id
+        description: "CMS Certification Number (CCN)"
+        tests:
+          - not_null
+      - name: measure_id
+        description: "Infection measure identifier"
+        tests:
+          - not_null
+
+  - name: bronze_fda_events
+    description: "Raw adverse event data from OpenFDA"
+    columns:
+      - name: safetyreportid
+        description: "Unique safety report identifier"
+        tests:
+          - not_null

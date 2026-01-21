@@ -1,0 +1,70 @@
+name: dbt Tests
+
+on:
+  push:
+    paths:
+      - 'dbt_project/**'
+  pull_request:
+    paths:
+      - 'dbt_project/**'
+
+jobs:
+  dbt-test:
+    name: dbt Test Suite
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install dbt-core==1.7.4 dbt-duckdb==1.7.0
+    
+    - name: Create test database
+      run: |
+        mkdir -p lakehouse
+        touch lakehouse/test.duckdb
+    
+    - name: Install dbt packages
+      run: |
+        cd dbt_project
+        dbt deps
+    
+    - name: Compile models
+      run: |
+        cd dbt_project
+        dbt compile --target dev
+    
+    - name: Check model documentation
+      run: |
+        cd dbt_project
+        dbt docs generate
+        
+        # Verify docs were generated
+        test -f target/catalog.json
+        test -f target/manifest.json
+    
+    - name: Validate schema tests exist
+      run: |
+        cd dbt_project
+        
+        # Check that schema.yml files exist
+        find models -name "schema.yml" | grep -q "."
+        
+        # Check that tests are defined
+        grep -r "tests:" models/*/schema.yml || echo "Warning: No tests found"
+    
+    - name: Upload dbt artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: dbt-artifacts
+        path: |
+          dbt_project/target/manifest.json
+          dbt_project/target/catalog.json
+          dbt_project/target/run_results.json

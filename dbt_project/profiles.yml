@@ -1,0 +1,15 @@
+mediquality:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: /opt/airflow/lakehouse/mediquality.duckdb
+      threads: 4
+      settings:
+        memory_limit: 4GB
+    prod:
+      type: duckdb
+      path: /opt/airflow/lakehouse/mediquality_prod.duckdb
+      threads: 8
+      settings:
+        memory_limit: 8GB

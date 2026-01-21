@@ -1,0 +1,69 @@
+
+version: 2
+
+models:
+  - name: stg_cms_hospitals
+    description: "Cleaned and standardized hospital information"
+    columns:
+      - name: hospital_id
+        description: "CMS Certification Number (CCN) - Primary business key"
+        tests:
+          - not_null
+          - unique
+      - name: hospital_name
+        tests:
+          - not_null
+      - name: state
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY','DC','PR','VI','GU']
+      - name: overall_rating
+        description: "CMS Overall Star Rating (1-5)"
+        tests:
+          - accepted_values:
+              values: [1,2,3,4,5]
+              config:
+                severity: warn
+
+  - name: stg_cms_infections
+    description: "Cleaned healthcare associated infection metrics"
+    columns:
+      - name: hospital_id
+        description: "Links to hospital dimension"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_cms_hospitals')
+              field: hospital_id
+      - name: measure_id
+        tests:
+          - not_null
+      - name: score
+        description: "SIR (Standardized Infection Ratio) - lower is better"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 10
+              config:
+                severity: warn
+
+  - name: stg_fda_events
+    description: "Cleaned adverse drug event reports"
+    columns:
+      - name: event_id
+        tests:
+          - not_null
+      - name: drug_name
+        tests:
+          - not_null
+      - name: is_serious
+        tests:
+          - not_null
+      - name: patient_age_years
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 120
+              config:
+                severity: warn
